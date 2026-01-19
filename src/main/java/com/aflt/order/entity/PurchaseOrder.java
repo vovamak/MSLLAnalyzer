@@ -26,7 +26,7 @@ public class PurchaseOrder {
     private String partNo;
 
     @Column(name = "backorder")
-    private Integer backorder;
+    private Double backorder;
 
     @Column(name = "shipment_no", length = 50)
     private String shipmentNo;
@@ -64,8 +64,8 @@ public class PurchaseOrder {
     public String getPartNo() { return partNo; }
     public void setPartNo(String partNo) { this.partNo = partNo; }
 
-    public Integer getBackorder() { return backorder; }
-    public void setBackorder(Integer backorder) { this.backorder = backorder; }
+    public Double getBackorder() { return backorder; }
+    public void setBackorder(Double backorder) { this.backorder = backorder; }
 
     public String getShipmentNo() { return shipmentNo; }
     public void setShipmentNo(String shipmentNo) { this.shipmentNo = shipmentNo; }
@@ -89,7 +89,7 @@ public class PurchaseOrder {
     public PurchaseOrder() {}
 
     public PurchaseOrder(String orderNo, String extOrderNo, LocalDate date,
-                         String partNo, Integer backorder, String shipmentNo,
+                         String partNo, Double backorder, String shipmentNo,
                          LocalDate targetDate, LocalDate confirmedDate,
                          String priority, String responsible, String createdBy) {
         this.orderNo = orderNo;

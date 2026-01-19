@@ -13,7 +13,7 @@ import java.util.List;
 
 @Service
 public class PurchaseOrderExcelParserService {
-    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
+    private final DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yy");
 
     public List<PurchaseOrder> parseExcelFile(MultipartFile file) throws Exception {
         List<PurchaseOrder> purchaseOrders = new ArrayList<>();
@@ -70,9 +70,9 @@ public class PurchaseOrderExcelParserService {
         String backorderStr = getCellValueAsString(row.getCell(4));
         if (backorderStr != null && !backorderStr.trim().isEmpty()) {
             try {
-                order.setBackorder(Integer.parseInt(backorderStr.trim()));
+                order.setBackorder(Double.parseDouble(backorderStr.trim()));
             } catch (NumberFormatException e) {
-                order.setBackorder(0);
+                order.setBackorder(0d);
             }
         }
 
