@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @SpringBootApplication
 @EntityScan(basePackages = {
         "com.aflt.store.entity",
-        "com.aflt.order.entity"
+        "com.aflt.order.entity",
+        "com.aflt.part.entity;",
+        "com.aflt.project.entity"
 })
 @EnableJpaRepositories(basePackages = {
         "com.aflt.store.repository",
