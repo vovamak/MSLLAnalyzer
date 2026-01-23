@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Search by Part Numbers</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .part-inputs {
+            margin: 20px 0;
+        }
+
+        .part-input {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .part-input input {
+            flex: 1;
+            padding: 8px;
+            margin-right: 10px;
+        }
+
+        .remove-btn {
+            background-color: #ff4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .remove-btn:hover {
+            background-color: #cc0000;
+        }
+
+        #add-part-btn {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+            margin-bottom: 20px;
+        }
+
+        #add-part-btn:hover {
+            background-color: #45a049;
+        }
+
+        .search-form-container {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .results-info {
+            margin: 15px 0;
+            padding: 10px;
+            background-color: #e8f4f8;
+            border-left: 4px solid #2196F3;
+        }
+
+        .date-cell {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<h1>Product Search by Part Numbers</h1>
+
+<div th:if="${message != null}" style="color: green; padding: 10px; background-color: #e8f5e8; margin-bottom: 15px;">
+    <span th:text="${message}"></span>
+</div>
+
+<div th:if="${error != null}" style="color: red; padding: 10px; background-color: #ffebee; margin-bottom: 15px;">
+    <span th:text="${error}"></span>
+</div>
+
+<div class="search-form-container">
+    <h3>Enter Part Numbers</h3>
+    <p>Enter one or more part numbers to find products that contain them:</p>
+
+    <form th:action="@{/products/search-by-parts}" method="get" id="searchForm">
+        <div class="part-inputs" id="part-inputs-container">
+            <div class="part-input">
+                <input type="text" name="partNumbers" placeholder="Enter part number" required>
+                <button type="button" class="remove-btn" onclick="removePartInput(this)" style="visibility: hidden;">Remove</button>
+            </div>
+        </div>
+
+        <button type="button" id="add-part-btn" onclick="addPartInput()">Add Another Part Number</button>
+
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn">Search Products</button>
+            <a th:href="@{/}" class="btn" style="background-color: #666; margin-left: 10px;">Back to Home</a>
+        </div>
+    </form>
+</div>
+
+<!-- Результаты поиска -->
+<div th:if="${products != null}">
+    <div class="results-info">
+        Found <strong th:text="${products.size()}"></strong> products containing the specified part numbers
+        <span th:if="${searchedPartNumbers != null and !searchedPartNumbers.isEmpty()}">
+            for part numbers: <strong th:text="${#strings.listJoin(searchedPartNumbers, ', ')}"></strong>
+        </span>
+    </div>
+
+    <table th:if="${!products.isEmpty()}">
+        <thead>
+        <tr>
+            <th>Product ID</th>
+            <th>Product Name</th>
+            <th>Description</th>
+            <th>Created At</th>
+            <th>Parts Count</th>
+            <th>Lists Count</th>
+            <th>Matching Parts</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${products}">
+            <td th:text="${product.id}"></td>
+            <td th:text="${product.name}"></td>
+            <td>
+                <span th:if="${product.description != null and product.description.length() > 50}"
+                      th:text="${product.description.substring(0, 50)} + '...'"></span>
+                <span th:if="${product.description != null and product.description.length() <= 50}"
+                      th:text="${product.description}"></span>
+                <span th:if="${product.description == null}">-</span>
+            </td>
+            <td class="date-cell">
+                <span th:if="${product.createdAt != null}">
+                    <!-- Используем #dates вместо #temporals для совместимости -->
+                    <span th:text="${#dates.format(product.createdAt, 'yyyy-MM-dd')}"></span>
+                    <br>
+                    <span th:text="${#dates.format(product.createdAt, 'HH:mm')}"></span>
+                </span>
+                <span th:if="${product.createdAt == null}">-</span>
+            </td>
+            <td th:text="${product.parts.size()}"></td>
+            <td th:text="${product.lists != null ? product.lists.size() : 0}"></td>
+            <td>
+                <div th:each="part : ${product.parts}">
+                    <span th:if="${searchedPartNumbers.contains(part.primaryPartNumber)}"
+                          style="color: #2196F3; font-weight: bold;">
+                        <span th:text="${part.primaryPartNumber}"></span>
+                    </span>
+                </div>
+            </td>
+            <td>
+                <a th:href="@{/products/view/{id}(id=${product.id})}"
+                   class="btn"
+                   style="padding: 5px 10px; font-size: 12px;">View Details</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${products.isEmpty()}" style="padding: 20px; text-align: center; background-color: #fff3cd; border: 1px solid #ffeaa7;">
+        <p>No products found containing the specified part numbers.</p>
+    </div>
+</div>
+
+<div th:if="${products == null}" style="padding: 20px; text-align: center; color: #666;">
+    <p>Enter part numbers above and click "Search Products" to find matching products.</p>
+</div>
+
+<script>
+    function addPartInput() {
+        const container = document.getElementById('part-inputs-container');
+        const newInput = document.createElement('div');
+        newInput.className = 'part-input';
+        newInput.innerHTML = `
+            <input type="text" name="partNumbers" placeholder="Enter part number" required>
+            <button type="button" class="remove-btn" onclick="removePartInput(this)">Remove</button>
+        `;
+        container.appendChild(newInput);
+    }
+
+    function removePartInput(button) {
+        const container = document.getElementById('part-inputs-container');
+        if (container.children.length > 1) {
+            button.parentElement.remove();
+        }
+    }
+
+    // Инициализация: показываем кнопку удаления для первого поля, если есть несколько полей
+    document.addEventListener('DOMContentLoaded', function() {
+        const partInputs = document.querySelectorAll('.part-input');
+        if (partInputs.length > 1) {
+            partInputs.forEach(input => {
+                input.querySelector('.remove-btn').style.visibility = 'visible';
+            });
+        }
+    });
+</script>
+</body>
+</html>
